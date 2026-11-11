@@ -300,14 +300,14 @@ export default function AdminUsersPage() {
         <EmptyState icon={Users} title="No users" />
       ) : (
         <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="w-full text-sm md:min-w-[40rem]">
             <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
                 <th className="p-2.5 text-left font-medium">Name</th>
-                <th className="p-2.5 text-left font-medium">Email</th>
+                <th className="hidden p-2.5 text-left font-medium md:table-cell">Email</th>
                 <th className="p-2.5 text-left font-medium">Role</th>
-                <th className="p-2.5 text-left font-medium">Designation</th>
-                <th className="p-2.5 text-left font-medium">Status</th>
+                <th className="hidden p-2.5 text-left font-medium lg:table-cell">Designation</th>
+                <th className="hidden p-2.5 text-left font-medium sm:table-cell">Status</th>
                 <th className="w-12 p-2.5" />
               </tr>
             </thead>
@@ -317,13 +317,18 @@ export default function AdminUsersPage() {
                   <td className="p-2.5">
                     <span className="inline-flex items-center gap-2">
                       <UserAvatar id={u.id} initials={u.initials} size="sm" />
-                      <span className="font-medium">{u.name}</span>
-                      {u.id === actor.uid && <span className="text-xs text-muted-foreground">(you)</span>}
+                      <span className="min-w-0">
+                        <span className="font-medium">{u.name}</span>
+                        {u.id === actor.uid && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}
+                        {/* on phones the email and status sit under the name */}
+                        <span className="block truncate text-xs text-muted-foreground md:hidden">{u.email}</span>
+                        {!u.active && <span className="block text-xs text-muted-foreground sm:hidden">Deactivated</span>}
+                      </span>
                     </span>
                   </td>
-                  <td className="p-2.5 text-muted-foreground">{u.email}</td>
+                  <td className="hidden p-2.5 text-muted-foreground md:table-cell">{u.email}</td>
                   <td className="p-2.5">{roleLabel(u)}</td>
-                  <td className="p-2.5">
+                  <td className="hidden p-2.5 lg:table-cell">
                     {u.designation || <span className="text-muted-foreground">-</span>}
                     {u.assignable === false && (
                       <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground" title="Not offered in the Assignees list">
@@ -331,7 +336,7 @@ export default function AdminUsersPage() {
                       </span>
                     )}
                   </td>
-                  <td className="p-2.5">
+                  <td className="hidden p-2.5 sm:table-cell">
                     {u.active ? (
                       <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                         Active

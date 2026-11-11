@@ -13,6 +13,8 @@ import {
 import { ChevronDown, ChevronUp, Columns3, GripVertical, MoveRight, Paperclip, Plus, RotateCcw } from "lucide-react";
 import { format } from "date-fns";
 import { HeaderMenu } from "./column-filters";
+import { MobileFilterBar, MobileTaskList } from "./mobile-task-list";
+import { useIsMobile } from "@/lib/hooks/use-media";
 import { toast } from "sonner";
 import { useCurrentUser } from "@/components/providers/auth-provider";
 import { useData } from "@/components/providers/data-provider";
@@ -168,6 +170,8 @@ export function TaskGrid({
   const { actor } = useCurrentUser();
   const { appTypes, modules, users, userById, appTypeById, moduleById, sprintById } = useData();
   const selectable = !!onMoveTasks;
+  // phones get a list of cards instead of the spreadsheet (tap a card to open the task)
+  const isMobile = useIsMobile();
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   /* Sr No = position within the whole sprint by `order` (independent of filters/sort). */
@@ -947,7 +951,7 @@ export function TaskGrid({
         </span>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="hidden md:inline-flex">
               <Columns3 /> Columns
             </Button>
           </DropdownMenuTrigger>
@@ -1079,7 +1083,35 @@ export function TaskGrid({
         </DropdownMenu>
       </div>
 
-      {selectedTasks.length > 0 && (
+      {isMobile && (
+        <>
+          <MobileFilterBar
+            sorting={sorting}
+            onSort={(colId, dir) => setSorting(dir ? [{ id: colId, desc: dir === "desc" }] : [{ id: "srNo", desc: false }])}
+            filters={filters}
+            onFiltersChange={onFiltersChange}
+            noFilterFor={noFilterFor}
+            showRelease={showRelease}
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {loading ? (
+              <Skeleton className="h-40" />
+            ) : rows.length === 0 ? (
+              emptyState
+            ) : (
+              <MobileTaskList
+                tasks={rows.map((r) => r.original)}
+                srNo={srNo}
+                showRelease={showRelease}
+                flashing={flashing}
+                onOpenTask={(key) => onOpenTask(key)}
+              />
+            )}
+          </div>
+        </>
+      )}
+
+      {!isMobile && selectedTasks.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm" role="region" aria-label="Selected tasks">
           <span className="font-medium">
             {selectedTasks.length} task{selectedTasks.length === 1 ? "" : "s"} selected
@@ -1094,6 +1126,8 @@ export function TaskGrid({
       )}
 
       {/* fills the space left on screen; the page itself doesn't scroll, the table does */}
+      {!isMobile && (
+      <>
       <div className="relative min-h-48 flex-1 overflow-auto rounded-lg border">
         <table
           ref={tableRef}
@@ -1362,6 +1396,8 @@ export function TaskGrid({
         {reorderOn && " · Drag the grip or press Alt+↑/↓ to reorder"}
         {reorderable && !manualOrder && " · Sort by Sr No to reorder"}
       </div>
+      </>
+      )}
     </div>
   );
 }

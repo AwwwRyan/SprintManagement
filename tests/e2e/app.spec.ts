@@ -746,7 +746,7 @@ test("deactivating a user kicks out their open session", async ({ browser }) => 
   // 2) the open session must be kicked out promptly by its live profile listener.
   test.setTimeout(150_000);
   await expect(admin.page.getByRole("alertdialog")).toBeHidden({ timeout: 60_000 });
-  await expect(admin.page.getByRole("row", { name: /Sara Kim/ }).getByText("Deactivated")).toBeVisible();
+  await expect(admin.page.getByRole("row", { name: /Sara Kim/ }).getByText("Deactivated").last()).toBeVisible(); // the status column (phones show another under the name)
   await expect(dev.page).toHaveURL(/\/login/, { timeout: 20_000 });
 
   // and they can't sign back in
@@ -949,6 +949,39 @@ test("builds: add Staging builds with a link, release and tasks; only the last 3
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
   await expect(staging.getByRole("listitem", { name: "Build 2.4.4" })).toHaveCount(0);
   await expect(staging.getByRole("listitem").first()).toContainText("2.4.3");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("tasks show as cards with sort/filter buttons; tapping a card opens the task; nothing is wider than the screen", async ({ page }) => {
+    test.setTimeout(150_000);
+    await login(page, "admin@example.com"); // admin, so the Users page is checked too
+    const cards = page.getByRole("list", { name: "Tasks" }).locator("li[data-task-key]");
+    await expect(cards.first()).toBeVisible();
+    await expect(page.getByRole("grid", { name: "Tasks" })).toHaveCount(0); // no spreadsheet on a phone
+
+    // filter from the button row: the cards follow
+    const before = await cards.count();
+    await page.getByRole("group", { name: "Sort and filter" }).getByRole("button", { name: "Category: sort and filter" }).click();
+    await page.getByRole("checkbox", { name: "Bug", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect.poll(() => cards.count()).toBeLessThan(before);
+    await page.getByRole("button", { name: "Clear filters" }).click();
+
+    const key = await cards.first().getAttribute("data-task-key");
+    await cards.first().getByRole("button").click();
+    await expect(page).toHaveURL(new RegExp(`task=${key}`));
+
+    for (const path of ["/dashboard", "/builds", "/suggestions", "/admin/users"]) {
+      await page.goto(path);
+      // live listeners keep the network busy, so wait for the page itself rather than "network idle"
+      await expect(page.locator("main h1").first()).toBeVisible({ timeout: 60_000 });
+      await page.waitForTimeout(1500);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth || (document.querySelector("main")?.scrollWidth ?? 0) > (document.querySelector("main")?.clientWidth ?? 0));
+      expect(wide, `${path} is wider than the screen`).toBe(false);
+    }
+  });
 });
 
 test("close release: every unfinished task goes to the next release or the Backlog; report", async ({ page }) => {

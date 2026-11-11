@@ -67,6 +67,13 @@ Decided with the owner:
 - **Closing a release**: every unfinished task must get a destination, next release or Backlog (Ready to Release: release only). Nothing is left behind any more. "Send all" buttons exist for both. The report lists "Moved to the Backlog"; older reports still show "Left incomplete".
 - Suggestions can also be added to the Backlog.
 
+## Phone layout (2026-11-11)
+- Below 768 px (`useIsMobile`), the task table (Release, All Tasks, Backlog, My Tasks) becomes a **list of cards**: title first, then status, priority, category, app, environment, carried, assignees and due date. Tapping a card opens the task panel, where everything is edited (the panel already works on a phone). A scrollable row of buttons (Status, Priority, Category, …) opens the same sort-and-filter menus as the column headers. Columns, cell selection, copy/paste, drag-reorder and the keyboard tips are desktop-only.
+- Users table: email and status move under the name on phones; Designation shows from `lg`, Status from `sm`.
+- Suggestion cards no longer overflow (the list is `grid-cols-1`, so long chips shrink).
+- **Popover focus fix** (`components/ui/popover.tsx`): Radix returns focus to a popover's trigger after its ~150 ms close animation. Opening a second popover within that window (e.g. two column filters in a row) had that late focus move close the new one. Focus now only returns when it is still in the closing popover or nowhere. This was the long-standing flaky filter-chips E2E failure.
+- Add a build and the suggestion "Add to a release" dialog fill in the app and release once they load, if opened before they had (found by a flaky E2E run).
+
 ## Vercel Analytics (2026-11-11)
 - `<Analytics />` from `@vercel/analytics/next` in the root layout (owner's request): page views on the live site. It only reports once Web Analytics is enabled for the project in the Vercel dashboard; it does nothing locally.
 

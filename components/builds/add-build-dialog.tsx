@@ -125,14 +125,21 @@ export function AddBuildDialog({
 
   // fresh form each time it opens (with the card's app / environment)
   const [lastOpen, setLastOpen] = useState(false);
+  const [releaseTouched, setReleaseTouched] = useState(false);
   if (open !== lastOpen) {
     setLastOpen(open);
     if (open) {
       setForm(blank());
       setTaskKeys([]);
       setErrors({});
+      setReleaseTouched(false);
     }
   }
+  // opened before the apps / active release had loaded: fill them in once they arrive
+  const firstAppId = activeApps[0]?.id ?? "";
+  const activeId = activeSprint?.id ?? null;
+  if (open && !form.appTypeId && firstAppId) set("appTypeId", firstAppId);
+  if (open && !releaseTouched && form.sprintId === null && activeId) set("sprintId", activeId);
 
   const save = async () => {
     const parsed = buildFormSchema.safeParse(form);
@@ -221,6 +228,7 @@ export function AddBuildDialog({
               value={form.sprintId ?? NO_RELEASE}
               onValueChange={(v) => {
                 set("sprintId", v === NO_RELEASE ? null : v);
+                setReleaseTouched(true);
                 set("taskIds", []);
                 setTaskKeys([]);
               }}

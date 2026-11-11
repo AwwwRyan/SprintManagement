@@ -61,6 +61,15 @@ export function AddToReleaseDialog({ suggestion: s, onClose }: { suggestion: Sug
     setEnvironment("");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when a new suggestion opens
   }, [s?.id]);
+  // opened before the releases / App Types had loaded: fill the defaults once they arrive
+  const firstRelease = releases[0]?.id ?? null;
+  const firstApp = appTypes.find((a) => a.active)?.id ?? null;
+  useEffect(() => {
+    if (s && sprintId === null && firstRelease) setSprintId(firstRelease);
+  }, [s, sprintId, firstRelease]);
+  useEffect(() => {
+    if (s && appTypeId === null && firstApp) setAppTypeId(firstApp);
+  }, [s, appTypeId, firstApp]);
 
   const sprint = releases.find((r) => r.id === sprintId);
   const missingEnvironment = requiresEnvironment(type) && !environment;

@@ -84,7 +84,7 @@ function SuggestionsPageInner() {
       </div>
 
       {live.loading ? (
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-28 rounded-xl" />
           ))}
@@ -97,7 +97,7 @@ function SuggestionsPageInner() {
           action={<Button onClick={() => setNewOpen(true)}>Share a suggestion</Button>}
         />
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2" aria-label="Suggestions">
+        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-label="Suggestions">
           {shown.map((s) => (
             <SuggestionCard key={s.id} s={s} taskStatus={statusOf(s)} actions={actions} onOpen={() => setOpen(s.id)} />
           ))}

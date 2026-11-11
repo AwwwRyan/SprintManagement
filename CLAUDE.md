@@ -68,7 +68,7 @@ Users: admin@, qa1@, qa2@, dev1@ … dev4@example.com (pw `password123`). App Ty
 - Unit: 140 tests in 18 files, all passing.
 - Rules: 86 Firestore rules tests (every role, incl. Firestore-stored attachments), all passing.
 - Smoke (real project): 4 flows via `npm run test:smoke`, passing.
-- E2E: 38 Playwright flows, all passing (see the README for the list).
+- E2E: 39 Playwright flows, all passing (see the README for the list).
 - `npm run build` and `npm run lint` are clean.
 
 ## Gotchas
@@ -79,6 +79,7 @@ Users: admin@, qa1@, qa2@, dev1@ … dev4@example.com (pw `password123`). App Ty
 - Next 15: client pages using `useSearchParams` are wrapped in `<Suspense>`.
 - Column order is per user (localStorage `stm.columnOrder.<view>`); E2E `COL` indexes assume the default order. Task ID column is **hidden by default** (`DEFAULT_HIDDEN` in task-grid.tsx; users can show it via Columns). Rows carry `data-task-key`, so tests locate rows by it, not by visible text. The task count sits in the toolbar (`aria-label="Task count"`). Filters are in the column headers (button "<Column>: sort and filter"); the old toolbar filter buttons are gone, so E2E specs open the header menu (`columnFilter` helper). Header names read "<Column>: sort and filter". Filter changes use `history.replaceState` (instant `useSearchParams` update), not `router.replace`, so quick successive clicks don't build on stale filters. Clicking a title edits it; double-click opens the panel (tests open the panel via the Sr No cell). Copy/paste: Shift/Ctrl+click on a cell picks it (`aria-selected`) instead of editing; the focused-before-click cell is read in `onMouseDown`, because clicking focuses the cell before `onClick` runs. Active filters show as chips (group "Active filters", buttons "Remove filter <label>").
 - Vitest "failed to find the runner" (every test file, even unit) = the shell is in `e:\SprintManagement` (lower-case drive). Run from `E:\SprintManagement`; the two spellings load vitest twice (2026-11-11).
+- Phones (< 768 px) get `MobileTaskList` cards instead of the task grid (`useIsMobile`, `components/tasks/mobile-task-list.tsx`); E2E runs at 1440 px, so grid tests are unaffected. Phone checks live in the "on a phone" describe block.
 - If E2E runs stall on the app's "Loading…" screen or slow down to 2× (seen 2026-11-05 after hours of reseeds), restart the emulators; the next run was back to normal.
 - E2E `tests/e2e/global-setup.ts` warms every Admin API route first: in `next dev` each route boots its own Admin SDK on first call (up to ~60s on a busy machine).
 - **Vercel can't `require()` ES modules** (works locally on Node 22+). firebase-admin → jwks-rsa → jose v6 (ESM-only) crashed every Admin API route with ERR_REQUIRE_ESM. Fixed with `overrides.jwks-rsa.jose = ^5.10.0` in package.json. Reproduce locally with `NODE_OPTIONS=--no-experimental-require-module npm start`. Re-check this whenever firebase-admin is upgraded.
