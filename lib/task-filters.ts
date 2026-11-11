@@ -23,7 +23,7 @@ export interface TaskFilters {
   priority: Priority[];
   /** release / Backlog ids (All Tasks) */
   sprintId: string[];
-  /** "Production", "Staging", or NO_ENVIRONMENT for tasks without one */
+  /** "Production", "Staging", "Demo", or NO_ENVIRONMENT for tasks without one */
   environment: string[];
   q: string;
   /** which date (created / due / release) and an inclusive range; null = no date filter */

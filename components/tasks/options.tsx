@@ -41,7 +41,7 @@ export const priorityOptions: Option[] = PRIORITIES.map((p) => ({
   node: <PriorityBadge priority={p} />,
 }));
 
-/** Staging / Production, plus the task's current value if it's something else (older data). */
+/** Staging / Production / Demo, plus the task's current value if it's something else (older data). */
 export function environmentOptions(current?: string | null): Option[] {
   const base: string[] = [...ENVIRONMENTS];
   if (current && !base.includes(current)) base.push(current);

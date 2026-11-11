@@ -131,7 +131,7 @@ export const taskFormSchema = z
   })
   .superRefine((v, ctx) => {
     if (requiresEnvironment(v.type) && !v.environment) {
-      ctx.addIssue({ code: "custom", path: ["environment"], message: "Choose where the bug was found (Staging or Production)" });
+      ctx.addIssue({ code: "custom", path: ["environment"], message: "Choose where the bug was found (Staging, Production or Demo)" });
     }
   });
 export type TaskFormInput = z.input<typeof taskFormSchema>;

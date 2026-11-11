@@ -378,7 +378,7 @@ test("bugs need an environment; Production makes a task Critical; Environment fi
   await page.getByRole("option", { name: "Bug" }).click();
   await expect(form.getByText("Environment (required for bugs)")).toBeVisible();
   await form.getByRole("button", { name: "Create task" }).click();
-  await expect(form.getByText("Choose where the bug was found (Staging or Production)")).toBeVisible();
+  await expect(form.getByText("Choose where the bug was found (Staging, Production or Demo)")).toBeVisible();
 
   await form.getByRole("combobox", { name: "Environment" }).click();
   await page.getByRole("option", { name: "Production", exact: true }).click();

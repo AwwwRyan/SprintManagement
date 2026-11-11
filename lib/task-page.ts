@@ -15,7 +15,7 @@ export interface ServerFilters {
   sprintIds: string[];
   statuses: TaskStatus[];
   types: TaskType[];
-  /** stored values: "Production", "Staging", "" (not set) */
+  /** stored values: "Production", "Staging", "Demo", "" (not set) */
   environments: string[];
 }
 
