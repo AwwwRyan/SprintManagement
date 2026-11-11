@@ -67,6 +67,9 @@ Decided with the owner:
 - **Closing a release**: every unfinished task must get a destination, next release or Backlog (Ready to Release: release only). Nothing is left behind any more. "Send all" buttons exist for both. The report lists "Moved to the Backlog"; older reports still show "Left incomplete".
 - Suggestions can also be added to the Backlog.
 
+## Vercel Analytics (2026-11-11)
+- `<Analytics />` from `@vercel/analytics/next` in the root layout (owner's request): page views on the live site. It only reports once Web Analytics is enabled for the project in the Vercel dashboard; it does nothing locally.
+
 ## Demo environment and the Builds page (2026-11-11)
 - **Demo** is a third environment (Staging, Production, Demo) everywhere: task dropdown, Environment column filter (with "Not set"), chips, All Tasks. Bugs still need an environment.
 - **Builds page** (`/builds`, sidebar "Builds") replaces sharing builds in Teams: for every active App Type, the last 3 **Staging** and last 3 **Demo** builds, newest marked Latest, each with an Open button and copy-link.
