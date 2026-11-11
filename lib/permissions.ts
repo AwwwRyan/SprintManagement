@@ -30,6 +30,14 @@ export function canDeleteSuggestion(actor: Actor | null): boolean {
 }
 
 /** Offered as an assignee: active and not switched off by an admin ("Can be assigned tasks"). */
+/** Builds page: everyone adds builds; the person who added one, or QA/Admin, can delete it. */
+export function canAddBuild(actor: Actor | null): boolean {
+  return !!actor?.active;
+}
+export function canDeleteBuild(actor: Actor | null, build: { createdBy: string }): boolean {
+  return !!actor?.active && (isStaff(actor.role) || build.createdBy === actor.uid);
+}
+
 export function isAssignable(u: { active: boolean; assignable?: boolean }): boolean {
   return u.active && u.assignable !== false;
 }

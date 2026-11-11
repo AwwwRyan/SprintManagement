@@ -10,20 +10,7 @@ import {
   type SnapshotOptions,
   type WithFieldValue,
 } from "firebase/firestore";
-import type {
-  Activity,
-  AppType,
-  AppUser,
-  Attachment,
-  AttachmentChunk,
-  Comment,
-  Module,
-  PresenceViewer,
-  Sprint,
-  SprintReport,
-  Suggestion,
-  Task,
-} from "@/types";
+import type { Build, Activity, AppType, AppUser, Attachment, AttachmentChunk, Comment, Module, PresenceViewer, Sprint, SprintReport, Suggestion, Task } from "@/types";
 import { db } from "./client";
 import { normalizeAssignees, normalizeStatus, normalizeType } from "@/lib/task-model";
 
@@ -100,6 +87,7 @@ export const converters = {
   activity: converter<Activity>({ field: null, oldValue: null, newValue: null }),
   report: converter<SprintReport>(),
   presence: converter<PresenceViewer>({ viewingTaskId: null }),
+  build: converter<Build>({ sprintId: null, notes: "", taskIds: [], taskKeys: [] }),
   suggestion: converter<Suggestion>({
     details: "",
     imageCount: 0,
@@ -123,6 +111,7 @@ export const col = {
   attachments: (taskId: string) =>
     collection(db(), "tasks", taskId, "attachments").withConverter(converters.attachment),
   suggestions: () => collection(db(), "suggestions").withConverter(converters.suggestion),
+  builds: () => collection(db(), "builds").withConverter(converters.build),
   /** suggestion screenshots: same shape as task attachments (metadata + chunks) */
   suggestionImages: (suggestionId: string) =>
     collection(db(), "suggestions", suggestionId, "images").withConverter(converters.attachment),

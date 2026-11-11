@@ -135,4 +135,9 @@ export const DESCRIPTION_AUTOSAVE_MS = 800;
 /** Environment dropdown choices (other existing values are kept and shown as an extra option). */
 export const ENVIRONMENTS = ["Staging", "Production", "Demo"] as const;
 
+/** Environments that get test builds on the Builds page (Production builds aren't tracked). */
+export const BUILD_ENVIRONMENTS = ["Staging", "Demo"] as const;
+/** Builds shown per App Type and environment (older ones are hidden). */
+export const BUILDS_SHOWN = 3;
+
 export const TASK_KEY_PREFIX = "TSK-";

@@ -89,7 +89,7 @@ async function main() {
   const db = getFirestore(app);
   console.log("Seeding emulators for project", app.options.projectId);
 
-  for (const c of ["users", "appTypes", "modules", "sprints", "tasks", "sprintReports", "counters", "meta", "presence", "suggestions"]) {
+  for (const c of ["users", "appTypes", "modules", "sprints", "tasks", "sprintReports", "counters", "meta", "presence", "suggestions", "builds"]) {
     await clearCollection(db, c);
   }
 

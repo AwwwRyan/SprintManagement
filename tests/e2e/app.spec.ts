@@ -869,6 +869,88 @@ test("closed release report: released work by category, App Type and person, pla
   await download.saveAs("test-results/release-report.pdf");
 });
 
+test("builds: add Staging builds with a link, release and tasks; only the last 3 show; the adder can delete; Demo environment filter", async ({ page }) => {
+  test.setTimeout(180_000);
+  await login(page, "dev1@example.com");
+
+  // Demo is an environment choice in the column filter
+  await page.getByRole("button", { name: "Environment: sort and filter" }).first().click();
+  await expect(page.getByRole("checkbox", { name: "Demo", exact: true })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: "Not set", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("link", { name: "Builds" }).click();
+  await expect(page.getByRole("heading", { name: "Builds" })).toBeVisible({ timeout: 60_000 });
+  const staging = page.getByRole("region", { name: "Customer Portal Staging builds" });
+  await expect(staging).toContainText("No Staging build yet.");
+
+  // the how-to shows the Teams "Copy link" picture
+  await page.getByRole("button", { name: "How to add a build" }).click();
+  const howTo = page.getByRole("dialog", { name: "How to add a build" });
+  await expect(howTo.getByRole("img", { name: /Copy link is highlighted/ })).toBeVisible();
+  await howTo.getByRole("button", { name: "Got it" }).click();
+  await expect(howTo).toHaveCount(0);
+
+  const add = async (version: string, withTask = false) => {
+    await staging.getByRole("button", { name: "Add Staging build for Customer Portal" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add a build" });
+    await dialog.getByLabel("Version").fill(version);
+    await dialog.getByLabel("Teams link").fill("example.sharepoint.com/builds/web.apk");
+    if (withTask) {
+      await dialog.getByRole("group", { name: "Tasks in this build" }).getByRole("checkbox").first().click();
+      await dialog.getByLabel("Release notes").fill("Login fix");
+    }
+    await dialog.getByRole("button", { name: "Add build" }).click();
+    await expect(page.getByText(`Added Staging build ${version} for Customer Portal`)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  };
+
+  // a missing version / link is explained
+  await staging.getByRole("button", { name: "Add Staging build for Customer Portal" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add a build" });
+  await dialog.getByRole("button", { name: "Add build" }).click();
+  await expect(dialog.getByText("Enter the version, e.g. 2.4.1 (182)")).toBeVisible();
+  await expect(dialog.getByText("Paste the Teams link")).toBeVisible();
+
+  // the task list shows this app's tasks unless "Show all apps" is on
+  await dialog.getByLabel("App", { exact: true }).click();
+  await page.getByRole("option", { name: "Customer Portal" }).click();
+  const picker = dialog.getByRole("group", { name: "Tasks in this build" });
+  const onlyApp = await picker.getByRole("checkbox").count();
+  await dialog.getByRole("switch", { name: "Show tasks of all apps" }).click();
+  await expect.poll(() => picker.getByRole("checkbox").count()).toBeGreaterThan(onlyApp);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  await add("2.4.1 (182)", true);
+  const first = staging.getByRole("listitem", { name: "Build 2.4.1 (182)" });
+  await expect(first).toContainText("Latest");
+  await expect(first).toContainText("Login fix");
+  await expect(first).toContainText("Release 14");
+  // tap the build to see its tasks (titles and status, not bare numbers)
+  const toggle = first.getByRole("button", { name: "1 task in this build" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await first.getByText("Login fix").click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(first.getByRole("list", { name: "Tasks in build 2.4.1 (182)" }).getByRole("link")).toHaveCount(1);
+  await expect(first.getByRole("button", { name: "Copy link of 2.4.1 (182)" })).toContainText("Copy");
+  await toggle.click();
+  await expect(first.getByRole("list", { name: "Tasks in build 2.4.1 (182)" })).toHaveCount(0);
+  await expect(first.getByRole("link", { name: "Open" })).toHaveAttribute("href", "https://example.sharepoint.com/builds/web.apk");
+
+  for (const v of ["2.4.2", "2.4.3", "2.4.4"]) await add(v);
+  await expect(staging.getByRole("listitem")).toHaveCount(3);
+  await expect(staging.getByRole("listitem").first()).toContainText("2.4.4");
+  await expect(staging.getByRole("listitem").first()).toContainText("Latest");
+  await expect(staging.getByRole("listitem", { name: "Build 2.4.1 (182)" })).toHaveCount(0); // older than the last 3
+  await expect(page.getByRole("region", { name: "Customer Portal Demo builds" })).toContainText("No Demo build yet.");
+
+  // the person who added it can delete it
+  await staging.getByRole("button", { name: "Delete build 2.4.4" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(staging.getByRole("listitem", { name: "Build 2.4.4" })).toHaveCount(0);
+  await expect(staging.getByRole("listitem").first()).toContainText("2.4.3");
+});
+
 test("close release: every unfinished task goes to the next release or the Backlog; report", async ({ page }) => {
   test.setTimeout(180_000); // closes a release, then first visits of the report and Backlog pages compile in dev
   await login(page, "qa1@example.com");

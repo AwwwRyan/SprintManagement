@@ -3,21 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Boxes,
-  Inbox,
-  Rows3,
-  ChevronsLeft,
-  ChevronsRight,
-  LayoutDashboard,
-  Lightbulb,
-  ListChecks,
-  Menu,
-  Layers,
-  Shapes,
-  Users,
-  Zap,
-} from "lucide-react";
+import { Boxes, ChevronsLeft, ChevronsRight, Inbox, Layers, LayoutDashboard, Lightbulb, ListChecks, Menu, Package, Rows3, Shapes, Users, Zap } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useData } from "@/components/providers/data-provider";
 import { canManageUsers, canTriageSuggestions } from "@/lib/permissions";
@@ -41,6 +27,7 @@ const MAIN_NAV: NavItem[] = [
   { href: "/all-tasks", label: "All Tasks", icon: Rows3, match: (p) => p.startsWith("/all-tasks") },
   { href: "/backlog", label: "Backlog", icon: Inbox, match: (p) => p.startsWith("/backlog") },
   { href: "/my-tasks", label: "My Tasks", icon: ListChecks, match: (p) => p.startsWith("/my-tasks") },
+  { href: "/builds", label: "Builds", icon: Package, match: (p) => p.startsWith("/builds") },
   { href: "/suggestions", label: "Suggestions", icon: Lightbulb, match: (p) => p.startsWith("/suggestions") },
 ];
 

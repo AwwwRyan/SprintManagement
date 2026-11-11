@@ -67,6 +67,14 @@ Decided with the owner:
 - **Closing a release**: every unfinished task must get a destination, next release or Backlog (Ready to Release: release only). Nothing is left behind any more. "Send all" buttons exist for both. The report lists "Moved to the Backlog"; older reports still show "Left incomplete".
 - Suggestions can also be added to the Backlog.
 
+## Demo environment and the Builds page (2026-11-11)
+- **Demo** is a third environment (Staging, Production, Demo) everywhere: task dropdown, Environment column filter (with "Not set"), chips, All Tasks. Bugs still need an environment.
+- **Builds page** (`/builds`, sidebar "Builds") replaces sharing builds in Teams: for every active App Type, the last 3 **Staging** and last 3 **Demo** builds, newest marked Latest, each with an Open button and copy-link.
+- A build is a **download link, not a file**: builds are ~200 MB and the Spark plan has no file storage (1 GB total, shared with screenshots). Upload where you already do (Teams/OneDrive/Drive/TestFlight/App Distribution) and paste the link (the team shares builds on Teams, so the form asks for the Teams link). Each build has the app, environment, a required **version** (added by me so builds can be told apart; the owner didn't ask for it), the link, an optional release, the tasks in it (picked from that release, only the chosen app's tasks unless "Show all apps" is on) and release notes.
+- A **How to add a build** guide (button on the page, and "Show me how" under the Teams link field) walks through share on Teams → ⋯ → Copy link → Add a build, with the owner's Teams screenshot (`public/help/teams-copy-link.png`, chat messages removed, steps marked).
+- **Last 3 = shown, not deleted**: rules can't tell which builds are the oldest, so older builds stay as tiny records (well under 1 KB) and are just not shown. This keeps deletion honest: everyone can add a build, only the person who added it or QA/Admin can delete it. Builds aren't edited (delete and re-add).
+- Data: `builds/{id}` (`lib/builds.ts` checks, `lib/services/builds.ts`, `useLatestBuilds`), one live query per app + environment (limit 3), which needs the `builds(appTypeId, environment, createdAt desc)` composite index.
+
 ## Released back on the dashboard (2026-11-06)
 - The owner wanted to see shipped work: **Released is counted again**. Release progress covers In Progress, Fixed, Testing, Ready to Release and Released (`PROGRESS_STATUSES`); **completion % = (Ready to Release + Released) ÷ those five**, everywhere (dashboard, release header, Releases list). Backlog, Cancelled and Duplicate stay hidden. This replaces the 2026-10-29 rule (Ready ÷ the four in-flight statuses).
 - A release's "N tasks" (Releases list, release header, dashboard and PDF headers) leaves out Cancelled and Duplicate too (`countedTasks`), so it matches what the % is based on.

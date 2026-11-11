@@ -522,6 +522,48 @@ describe("presence", () => {
   });
 });
 
+describe("builds", () => {
+  const build = (createdBy: string, over: Record<string, unknown> = {}) => ({
+    appTypeId: "app1",
+    environment: "Staging",
+    version: "2.4.1 (182)",
+    url: "https://example.sharepoint.com/builds/app.apk",
+    sprintId: null,
+    notes: "",
+    taskIds: [],
+    taskKeys: [],
+    createdBy,
+    createdAt: serverTimestamp(),
+    ...over,
+  });
+
+  it("every active user sees builds and adds their own", async () => {
+    const dev = fsOf(as(env, "dev"));
+    await assertSucceeds(setDoc(doc(dev, "builds", "b1"), build(UIDS.dev, { environment: "Demo", taskIds: ["t1"], taskKeys: ["TSK-1"] })));
+    await assertSucceeds(getDocs(collection(dev, "builds")));
+    await assertFails(getDocs(collection(fsOf(as(env, "inactive")), "builds")));
+    await assertFails(setDoc(doc(fsOf(as(env, "inactive")), "builds", "b2"), build(UIDS.inactive)));
+  });
+
+  it("rejects builds in someone else's name, for Production, or without a web link", async () => {
+    const dev = fsOf(as(env, "dev"));
+    await assertFails(setDoc(doc(dev, "builds", "b3"), build(UIDS.qa)));
+    await assertFails(setDoc(doc(dev, "builds", "b4"), build(UIDS.dev, { environment: "Production" })));
+    await assertFails(setDoc(doc(dev, "builds", "b5"), build(UIDS.dev, { url: "file:///C:/app.apk" })));
+    await assertFails(setDoc(doc(dev, "builds", "b6"), build(UIDS.dev, { version: "" })));
+    await assertFails(setDoc(doc(dev, "builds", "b7"), build(UIDS.dev, { taskIds: ["t1"], taskKeys: [] })));
+  });
+
+  it("the person who added a build, or QA/Admin, can delete it; builds aren't edited", async () => {
+    await assertSucceeds(setDoc(doc(fsOf(as(env, "dev")), "builds", "mine"), build(UIDS.dev)));
+    await assertFails(deleteDoc(doc(fsOf(as(env, "dev2")), "builds", "mine")));
+    await assertFails(updateDoc(doc(fsOf(as(env, "dev")), "builds", "mine"), { notes: "changed" }));
+    await assertSucceeds(deleteDoc(doc(fsOf(as(env, "dev")), "builds", "mine")));
+    await assertSucceeds(setDoc(doc(fsOf(as(env, "dev")), "builds", "again"), build(UIDS.dev)));
+    await assertSucceeds(deleteDoc(doc(fsOf(as(env, "qa")), "builds", "again")));
+  });
+});
+
 describe("suggestions", () => {
   type Who = "admin" | "qa" | "dev" | "dev2" | "inactive";
   const THUMB = "data:image/webp;base64,UklGRg==";

@@ -173,6 +173,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------------------------------------------------------------- builds
+    // Test builds per App Type (Staging / Demo): a download link, not a file. Everyone can add one;
+    // the person who added it, or QA/Admin, can delete it. Builds aren't edited.
+
+    function validBuild(d) {
+      return d.keys().hasOnly(['appTypeId', 'environment', 'version', 'url', 'sprintId', 'notes',
+                               'taskIds', 'taskKeys', 'createdBy', 'createdAt'])
+        && d.appTypeId is string && d.appTypeId.size() > 0
+        && d.environment in ['Staging', 'Demo']
+        && d.version is string && d.version.size() > 0 && d.version.size() <= 60
+        && d.url is string && d.url.size() <= 2000 && d.url.matches('https?://[^ ]+')
+        && (d.sprintId == null || d.sprintId is string)
+        && d.notes is string && d.notes.size() <= 4000
+        && d.taskIds is list && d.taskIds.size() <= 200
+        && d.taskKeys is list && d.taskKeys.size() == d.taskIds.size();
+    }
+
+    match /builds/{buildId} {
+      allow read: if isActive();
+      allow create: if isActive()
+        && validBuild(request.resource.data)
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.createdAt == request.time;
+      allow delete: if isActive() && (isStaff() || resource.data.createdBy == uid());
+    }
+
     // ---------------------------------------------------------------- suggestions
     // Everyone sees all suggestions and can add their own (with up to 5 screenshots, stored like
     // task attachments). QA/Admin add them to a release or mark them not planned; admins delete.

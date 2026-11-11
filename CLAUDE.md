@@ -34,6 +34,7 @@ Next.js 15.5 App Router · React 19 · TS strict (no `any`) · Tailwind v4 · sh
 - Environment: required for new bugs (form + rules), Production → Critical by default (`normalizePatch`), Environment filter everywhere (server-side on All Tasks).
 - Status labels: pending = **"Backlog"** (2026-10-29: Open + On Hold merged; `on_hold` is legacy, read as pending; a task with this status lives in the Backlog and setting it moves the task there), dev_done = "Fixed", done = "Ready to Release", closed = "Cancelled". Dashboard shows Fixed and Testing separately.
 - Workflow model (`lib/task-model.ts`): Done ("Ready to Release") = tested, still carries forward; Released/Closed/Duplicate are finished. **Release progress counts In Progress, Fixed, Testing, Ready to Release and Released (`PROGRESS_STATUSES`); completion % = (Ready to Release + Released) ÷ those** (2026-11-06), everywhere. The dashboard shows only those five statuses (not Backlog / Cancelled / Duplicate). `assigneeIds: string[]` (no `assigneeId`, no `severity`). See DECISIONS.md "Workflow statuses".
+- Builds page: `builds/{id}` = a download link per App Type + environment (Staging / Demo), not a file (builds are ~200 MB, Spark has no storage). Last 3 per app + environment are shown (`useLatestBuilds`, limit 3, composite index); older ones are hidden, not deleted. Anyone adds; the adder or QA/Admin deletes. Environments: Staging, Production, Demo (`ENVIRONMENTS`).
 - Suggestion box: `suggestions/{id}` (+ `images/{id}/chunks/{i}` like attachments), `lib/suggestions.ts` (pure), `lib/services/suggestions.ts`, `/suggestions`. QA/Admin "Add to a release" creates a task with `suggestionId` and copies the pictures; "Done" = linked task Released (not stored).
 - Backlog = special doc `sprints/backlog` (`BACKLOG_ID`, status "backlog"); `useData().sprints` excludes it, `backlog` holds it, `sprintById` includes it. Pages `/backlog`, `/all-tasks` (100 per page from Firestore: `useTaskPage` + `useTaskCount`; Release/Status/Category filters server-side, task-number search anywhere; needs the composite indexes in `firestore.indexes.json`). QA/Admin "Move to…" (`moveTasks`, `lib/move-plan.ts`); Ready to Release/Released never go to the Backlog (UI + rules). Closing a release requires a destination for every unfinished task (`planCarryForward(tasks, releaseIds, backlogIds, …)`).
 - Manual order: drag the Sr No grip or Alt+↑/↓ → `setTaskOrders` (order only, **no activity entry**), midpoint math in `lib/reorder.ts`.
@@ -63,11 +64,11 @@ Env: `.env.local` (git-ignored) now points at the **real project**. `.env.emulat
 ## Seed data (emulators)
 Users: admin@, qa1@, qa2@, dev1@ … dev4@example.com (pw `password123`). App Types WEB / MOB / ADM. Release 13 (closed, report, ids s13), Release 14 (active, s14, 25 tasks incl. 2 carried TSK-7/8), Release 15 (planned, s15), Backlog (3 tasks). TSK-1…6 live in closed Release 13. The next key after seeding is TSK-35.
 
-## Testing status (last full run: 2026-11-06)
-- Unit: 136 tests in 17 files, all passing.
-- Rules: 83 Firestore rules tests (every role, incl. Firestore-stored attachments), all passing.
+## Testing status (last full run: 2026-11-11)
+- Unit: 140 tests in 18 files, all passing.
+- Rules: 86 Firestore rules tests (every role, incl. Firestore-stored attachments), all passing.
 - Smoke (real project): 4 flows via `npm run test:smoke`, passing.
-- E2E: 37 Playwright flows, all passing (see the README for the list).
+- E2E: 38 Playwright flows, all passing (see the README for the list).
 - `npm run build` and `npm run lint` are clean.
 
 ## Gotchas
@@ -77,6 +78,7 @@ Users: admin@, qa1@, qa2@, dev1@ … dev4@example.com (pw `password123`). App Ty
 - Recharts `<Cell>` ignores `style`; pass real colors via `fill`.
 - Next 15: client pages using `useSearchParams` are wrapped in `<Suspense>`.
 - Column order is per user (localStorage `stm.columnOrder.<view>`); E2E `COL` indexes assume the default order. Task ID column is **hidden by default** (`DEFAULT_HIDDEN` in task-grid.tsx; users can show it via Columns). Rows carry `data-task-key`, so tests locate rows by it, not by visible text. The task count sits in the toolbar (`aria-label="Task count"`). Filters are in the column headers (button "<Column>: sort and filter"); the old toolbar filter buttons are gone, so E2E specs open the header menu (`columnFilter` helper). Header names read "<Column>: sort and filter". Filter changes use `history.replaceState` (instant `useSearchParams` update), not `router.replace`, so quick successive clicks don't build on stale filters. Clicking a title edits it; double-click opens the panel (tests open the panel via the Sr No cell). Copy/paste: Shift/Ctrl+click on a cell picks it (`aria-selected`) instead of editing; the focused-before-click cell is read in `onMouseDown`, because clicking focuses the cell before `onClick` runs. Active filters show as chips (group "Active filters", buttons "Remove filter <label>").
+- Vitest "failed to find the runner" (every test file, even unit) = the shell is in `e:\SprintManagement` (lower-case drive). Run from `E:\SprintManagement`; the two spellings load vitest twice (2026-11-11).
 - If E2E runs stall on the app's "Loading…" screen or slow down to 2× (seen 2026-11-05 after hours of reseeds), restart the emulators; the next run was back to normal.
 - E2E `tests/e2e/global-setup.ts` warms every Admin API route first: in `next dev` each route boots its own Admin SDK on first call (up to ~60s on a busy machine).
 - **Vercel can't `require()` ES modules** (works locally on Node 22+). firebase-admin → jwks-rsa → jose v6 (ESM-only) crashed every Admin API route with ERR_REQUIRE_ESM. Fixed with `overrides.jwks-rsa.jose = ^5.10.0` in package.json. Reproduce locally with `NODE_OPTIONS=--no-experimental-require-module npm start`. Re-check this whenever firebase-admin is upgraded.
@@ -108,6 +110,7 @@ All 12 build phases from the spec are implemented and verified locally against t
 - [x] Excel sync (2026-10-22): the newer "Medicpassport Bug list Aug 2026.xlsx" applied with `scripts/sync-xlsx.ts`: 65 tasks updated, 38 new (TSK-260…297), QA owners → Hariharan. `import/Medicpassport Bug list Aug 2026.xlsx` is now the baseline for the next sync (the first one is kept as "… (imported 2026-10-12).xlsx").
 - [x] The 9 tasks from the Excel "Production issues" sheet set to environment Production with `scripts/set-production-env.ts` (priorities left as they were; re-running previews 0) (2026-10-27).
 - [x] Site metadata: Open Graph/Twitter preview image, RT favicon, noindex (2026-10-22).
+- [ ] **Builds page + Demo (code ready 2026-11-11, not pushed)**: before the team uses it, deploy rules **and** indexes (`npx firebase deploy --only firestore:rules,firestore:indexes --project prod`; the new `builds` index takes a few minutes to build).
 - [ ] **Send invites only when the owner says the app is ready**: `npx tsx scripts/invite-users.ts team.json --send-invites`, or per user via Admin → Users → Send set-password email. Don't send them without being asked. 
 - Rules hardened: a stale `meta/activeSprint` pointer to a deleted sprint no longer blocks starting sprints (rules test added, 58 total).
 - [ ] Later, when Firestore storage nears ~700 MB (Spark cap is 1 GB TOTAL): build an Admin-only "Remove screenshots from finished tasks" action for closed sprints. Closed sprints are read-only, so it needs an Admin API route. Estimate: ~0.5 GB/year.

@@ -193,6 +193,25 @@ export type SuggestionKind = (typeof SUGGESTION_KINDS)[number];
 export const SUGGESTION_STATUSES = ["new", "added", "not_planned"] as const;
 export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
 
+/** A test build (Staging / Demo) of one app: a download link, not the file (builds are ~200 MB). */
+export interface Build {
+  id: string;
+  appTypeId: string;
+  environment: "Staging" | "Demo";
+  /** e.g. "2.4.1 (182)" */
+  version: string;
+  /** where to download / install it (Teams, OneDrive, Drive, TestFlight, App Distribution, ...) */
+  url: string;
+  /** the release it belongs to (optional) */
+  sprintId: string | null;
+  notes: string;
+  /** tasks in this build (keys kept for display) */
+  taskIds: string[];
+  taskKeys: string[];
+  createdBy: string;
+  createdAt: TS;
+}
+
 export interface Suggestion {
   id: string;
   title: string;
