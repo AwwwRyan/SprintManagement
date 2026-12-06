@@ -7,7 +7,7 @@ Living context for anyone (human or AI) working on this repo. **Keep it current.
 - Firebase setup guide: `docs/FIREBASE_SETUP.md` · general docs: `README.md`
 
 ## What it is
-> **App name:** "Release Management" (mark "RM"; `lib/site.ts`). **Naming:** the UI calls sprints **Releases** (routes `/releases/…`; old `/sprints/…` links redirect). Code, types and Firestore still say `sprint`. Keep it that way: user-facing text says "release", identifiers say "sprint".
+> **App name:** "Release Management" (mark "RM"; `lib/site.ts`), except the public landing page `/welcome`, which is called **"SprintOps"** (mark "SO"; signed-out visitors to `/` land there, deep links still go to `/login`). **Naming:** the UI calls sprints **Releases** (routes `/releases/…`; old `/sprints/…` links redirect). Code, types and Firestore still say `sprint`. Keep it that way: user-facing text says "release", identifiers say "sprint".
 
 Internal real-time sprint task manager for a company with 3 products. QA creates sprints and tasks. Devs and QA edit tasks in a live spreadsheet-like grid. Closing a sprint carries unfinished tasks forward and snapshots a report. Roles: admin / qa / developer.
 

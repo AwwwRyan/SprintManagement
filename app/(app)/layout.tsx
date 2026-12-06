@@ -14,7 +14,8 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!loading && !actor) router.replace(`/login${pathname && pathname !== "/" ? `?next=${encodeURIComponent(pathname)}` : ""}`);
+    // signed-out visitors to the home page see the landing page; deep links go to sign-in and come back
+    if (!loading && !actor) router.replace(!pathname || pathname === "/" ? "/welcome" : `/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, actor, router, pathname]);
 
   if (loading || !actor) return <FullPageSpinner />;

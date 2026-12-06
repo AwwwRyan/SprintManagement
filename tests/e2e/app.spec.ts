@@ -40,6 +40,13 @@ test("unauthenticated users are redirected to /login", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sign in" }).or(page.getByText("Sign in").first())).toBeVisible();
 });
 
+test("signed-out visitors to / see the landing page and can go to sign-in", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/welcome/);
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await expect(page).toHaveURL(/\/login/);
+});
+
 test("wrong password shows an error", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("dev1@example.com");
